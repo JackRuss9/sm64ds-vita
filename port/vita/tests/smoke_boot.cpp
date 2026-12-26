@@ -667,10 +667,12 @@ static void finish(uint64_t frames)
     else
         fprintf(stderr, "smoke_boot: the game did not keep running (%d loop frames)\n", g_loop_frames);
     printf("== gate11 finished: %s ==\n", ok ? "PASS" : "FAIL");
+#if !defined(__vita__)      // on the console the log is enough
     if (FILE *r = fopen(SM64DS_OUT_DIR "/results.txt", "a")) {
         fprintf(r, "gate11: %s (exit %d)\n", ok ? "PASS" : "FAIL", ok ? 0 : 1);
         fclose(r);
     }
+#endif
 #if defined(__vita__)
     printf("  still running: play with the Vita's buttons and the touch screen; "
            "tap the rear panel to save the screens; close it from the PS button\n");
@@ -712,10 +714,14 @@ extern "C" void sm64ds_boot_trace(const char *step)
    them so a map of the ELF names them. */
 static void note_result(const char *what)
 {
+#if !defined(__vita__)
     if (FILE *r = fopen(SM64DS_OUT_DIR "/results.txt", "a")) {
         fprintf(r, "gate11: FAIL, %s\n", what);
         fclose(r);
     }
+#else
+    printf("gate11: FAIL, %s\n", what);
+#endif
 }
 
 static void dump_state(const char *why)

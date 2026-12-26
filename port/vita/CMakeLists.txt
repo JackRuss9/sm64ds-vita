@@ -776,8 +776,11 @@ vita_create_self(gate11.self gate11)
 # The bubble and the LiveArea: images the user supplies in port/vita/livearea/
 # (icon0.png 128x128, bg.png 840x500, startup.png 280x158, optional pic0.png
 # 960x544; 8-bit palette PNGs). They are not in the repository -- .gitignore
-# keeps them out -- so a build without them gets the system's default bubble.
+# keeps them out -- so a build without them gets livearea-default/, made for the port.
 set(SM64DS_LIVEAREA_DIR "${CMAKE_CURRENT_SOURCE_DIR}/livearea")
+if(NOT EXISTS "${SM64DS_LIVEAREA_DIR}/icon0.png")
+    set(SM64DS_LIVEAREA_DIR "${CMAKE_CURRENT_SOURCE_DIR}/livearea-default")   # the port's own plain ones
+endif()
 set(SM64DS_VPK_FILES "")
 if(EXISTS "${SM64DS_LIVEAREA_DIR}/icon0.png")
     list(APPEND SM64DS_VPK_FILES FILE "${SM64DS_LIVEAREA_DIR}/icon0.png" sce_sys/icon0.png)

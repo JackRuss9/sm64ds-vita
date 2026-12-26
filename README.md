@@ -179,10 +179,10 @@ $VITASDK/bin/arm-vita-eabi-nm -n build/vita/gate11 > gate11.syms
 The build needs no ROM. The game's data tables are filled from your ROM on
 the console at start-up.
 
-### Custom bubble and LiveArea (optional, not in this repository)
+### Custom bubble and LiveArea (optional)
 
-The bubble icon and LiveArea pictures are not part of the repository,
-because they would be game artwork. To add your own, put these
+The bubble comes with plain pictures made for this port
+(`port/vita/livearea-default/`). To use your own, put these
 **8-bit palette PNGs** in `port/vita/livearea/`:
 
 | File | Size | Used for |
