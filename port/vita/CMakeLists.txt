@@ -769,6 +769,9 @@ if(EXISTS "${SM64DS_VITA_DEPS}/lib/libvitaGL.a" AND EXISTS "$ENV{VITASDK}/arm-vi
 else()
     message(STATUS "gate11: vitaGL not built (port/vita/deps.sh): the live view draws on the CPU")
 endif()
+# Newer VitaSDKs add each program's flags to those of the one before (a list by then, which the shell cuts at its ";").
+set(VITA_MAKE_FSELF_FLAGS "")
+set(VITA_ELF_CREATE_FLAGS "")
 vita_create_self(gate11.self gate11)
 # The bubble and the LiveArea: images the user supplies in port/vita/livearea/
 # (icon0.png 128x128, bg.png 840x500, startup.png 280x158, optional pic0.png

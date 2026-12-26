@@ -26,7 +26,7 @@ game expects is supplied by the port:
 ## Installing
 
 1. Copy your ROM to `ux0:data/sm64ds/sm64ds.nds`; create the `sm64ds` folder if it doesn't exist.
-2. Install `sm64ds-vita.vpk` with VitaShell.
+2. Install the VPK of the [latest release](https://github.com/JackRuss9/sm64ds-vita/releases) with VitaShell.
 3. Start **Super Mario 64 DS** from the LiveArea.
 
 The first start takes a few seconds longer while the shaders are compiled
@@ -71,10 +71,16 @@ paused while a menu is open.
 | **Screen layout** | Side by side · Big top screen · Big touch screen · Top screen only · **Widescreen 16:9** (true widescreen: the 3D view is wider, not stretched, and the touch screen is a small inset) |
 | **3D resolution** | **Screen size** (drawn at exactly the size it's shown: the sharpest) · 1× (DS) to 4× |
 | **Frame rate** | Show or hide the frame counter. It also shows the game speed when that isn't 100%. |
-| **Rear tap captures** | A tap on the rear panel saves the screens plus a recording of the last 1–2 seconds of 3D. While this is on, the port also captures automatically if a model suddenly changes size (glitch watch). |
-| **Game speed** | 100 · 50 · 25 · 10 · 5 %. Slows the game down, useful to look at a glitch. |
 | **Right stick camera** | On / off |
+| **Advanced settings** | Opens the options below. Circle goes back. |
+
+**Advanced settings**, which most players never need:
+
+| Option | Choices |
+|---|---|
 | **Debug log** | Off (default) / on. On, `gate11.log` also gets the detailed traces used to hunt bugs (camera, sound, display registers, input). Turn it on when you report a bug. |
+| **Game speed** | 100 · 50 · 25 · 10 · 5 %. Slows the game down, useful to look at a glitch. |
+| **Rear tap captures** | A tap on the rear panel saves the screens plus a recording of the last 1–2 seconds of 3D. While this is on, the port also captures automatically if a model suddenly changes size (glitch watch). |
 
 Layout and resolution only apply to the GPU renderer.
 
@@ -82,12 +88,12 @@ Layout and resolution only apply to the GPU renderer.
 
 | Cheat | Effect |
 |---|---|
-| **Infinite lives** | The life counter never drops below 4 |
-| **Moon jump** | Hold jump (Circle) in the air to keep rising; meanwhile the left stick steers quickly |
-| **Infinite power** | The power meter refills whenever it drops. Falling out of the level still costs a life. |
-| **Infinite breath underwater** | The power meter doesn't drain underwater |
 | **99 coins** | The coin counter starts at 99: the next coin is the 100th and brings the course's 100-coin star |
 | **God mode** | Enemies, fire and hazards can't hurt you, and the power meter stays full. Falling out of the level still costs a life. |
+| **Infinite breath underwater** | The power meter doesn't drain underwater |
+| **Infinite lives** | The life counter never drops below 4 |
+| **Infinite power** | The power meter refills whenever it drops. Falling out of the level still costs a life. |
+| **Moon jump** | Hold jump (Circle) in the air to keep rising; meanwhile the left stick steers quickly |
 
 ## Save states
 
@@ -101,7 +107,7 @@ are refused.
 
 ## How far it goes
 
-This is an early, playable build. Tested on hardware so far:
+Tested on a real Vita so far:
 - the title screen, file select and saving;
 - the castle and its rooms;
 - **Bob-omb Battlefield**, including King Bob-omb and his star;
@@ -117,8 +123,7 @@ This is an early, playable build. Tested on hardware so far:
 It runs at the DS game's own 30 fps at up to 4× resolution, and loads
 almost instantly.
 
-Later courses, the boss levels, the minigames and the multiplayer mode have
-not been played through yet. Expect crashes there, and please report them.
+Not every star and minigame has been played yet, and multiplayer is not supported. Please report any crash.
 
 ### Known issues
 
@@ -129,7 +134,7 @@ not been played through yet. Expect crashes there, and please report them.
 
 ## Reporting bugs
 
-Turn on **Debug log** in the Settings menu first: the log then has the detail needed to find the cause.
+Turn on **Debug log** (Settings > Advanced settings) first: the log then has the detail needed to find the cause.
 
 After a crash, VitaShell can show the crash dump in `ux0:data/` (a
 `psp2core-*.psp2dmp` file). Please attach these files to the issue:
@@ -141,7 +146,7 @@ After a crash, VitaShell can show the crash dump in `ux0:data/` (a
 ### Reporting graphics bugs
 
 Glitches that last a frame are hard to catch by eye:
-1. Turn on **Rear tap captures**.
+1. Turn on **Rear tap captures** (Settings > Advanced settings).
 2. Tap the rear panel just *after* you see the glitch. With **Debug log** on, each tap also writes the camera's last 2 seconds to the log. The port keeps the last 1–2 seconds of 3D, so a late tap still holds it.
 3. Send the `boot_*.bmp`, `snapshot_*.bin` and `gate11.log` files.
 

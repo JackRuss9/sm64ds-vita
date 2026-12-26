@@ -242,7 +242,8 @@ void show(uint32_t *buf)
    the back buffer, show it. */
 // --- two menus, laid out and opened as in the Super Mario Sunshine Vita
 // port: settings (D-pad Right + Square) and cheats (D-pad Left + Circle).
-// Circle closes either; Up/Down choose, Left/Right or Cross change. While
+// Circle closes either, or goes back from the settings' ADVANCED
+// SETTINGS; Up/Down choose, Left/Right or Cross change. While
 // one is open the game gets no input. The choices of both are kept in
 // ux0:data/sm64ds/settings.txt. ---
 const char *const kSettingsFile = "ux0:data/sm64ds/settings.txt";
@@ -250,24 +251,29 @@ struct MenuItem {
     const char *label, *key;        // what the menu shows, the settings file's name
     volatile int *value;
     int lo, hi;
-    int kind;                       // 0 off/on, 1 layout, 2 resolution, 3 shown/hidden
+    int kind;                       // 0 off/on, 1 layout, 2 resolution, 3 shown/hidden, 4 speed, 5 opens the advanced settings
 };
+volatile int g_no_value;
 const MenuItem kSettingsItems[] = {
     {"SCREEN LAYOUT", "layout", &g_layout, 0, NLAYOUTS - 1, 1},
     {"3D RESOLUTION", "resolution", &g_scale, 0, 4, 2},
     {"FRAME RATE", "show_fps", &g_show_fps, 0, 1, 3},
-    {"REAR TAP CAPTURES", "rear_capture", &g_rear_capture, 0, 1, 0},
-    {"GAME SPEED", "game_speed", &g_speed_idx, 0, 4, 4},
     {"RIGHT STICK CAMERA", "right_stick_camera", &g_right_stick_camera, 0, 1, 0},
+    {"ADVANCED SETTINGS", "", &g_no_value, 0, 0, 5},
+};
+// what most players never need to touch, in alphabetical order
+const MenuItem kAdvancedItems[] = {
     {"DEBUG LOG", "debug_log", &sm64ds_debug_log, 0, 1, 0},
+    {"GAME SPEED", "game_speed", &g_speed_idx, 0, 4, 4},
+    {"REAR TAP CAPTURES", "rear_capture", &g_rear_capture, 0, 1, 0},
 };
 const MenuItem kCheatItems[] = {
-    {"INFINITE LIVES", "cheat_lives", &sm64ds_cheat_infinite_lives, 0, 1, 0},
-    {"MOON JUMP (HOLD JUMP)", "cheat_moon_jump", &sm64ds_cheat_moon_jump, 0, 1, 0},
-    {"INFINITE POWER", "cheat_power", &sm64ds_cheat_infinite_power, 0, 1, 0},
-    {"INFINITE BREATH UNDERWATER", "cheat_breath", &sm64ds_cheat_infinite_breath, 0, 1, 0},
     {"99 COINS", "cheat_99_coins", &sm64ds_cheat_99_coins, 0, 1, 0},
     {"GOD MODE (NO DAMAGE)", "cheat_god_mode", &sm64ds_cheat_god_mode, 0, 1, 0},
+    {"INFINITE BREATH UNDERWATER", "cheat_breath", &sm64ds_cheat_infinite_breath, 0, 1, 0},
+    {"INFINITE LIVES", "cheat_lives", &sm64ds_cheat_infinite_lives, 0, 1, 0},
+    {"INFINITE POWER", "cheat_power", &sm64ds_cheat_infinite_power, 0, 1, 0},
+    {"MOON JUMP (HOLD JUMP)", "cheat_moon_jump", &sm64ds_cheat_moon_jump, 0, 1, 0},
 };
 struct Menu {
     const char *title;
@@ -278,6 +284,7 @@ struct Menu {
 Menu g_menus[] = {
     {"SETTINGS", kSettingsItems, int(sizeof kSettingsItems / sizeof kSettingsItems[0]), 0},
     {"CHEATS", kCheatItems, int(sizeof kCheatItems / sizeof kCheatItems[0]), 0},
+    {"ADVANCED SETTINGS", kAdvancedItems, int(sizeof kAdvancedItems / sizeof kAdvancedItems[0]), 0},
 };
 volatile int g_menu_open = -1;          // the menu shown, -1 none
 volatile unsigned g_menu_gen = 1;       // bumped whenever what a menu shows changes
@@ -302,7 +309,7 @@ void settings_save()
 {
     if (FILE *f = fopen(kSettingsFile, "w")) {
         for (const Menu &mn : g_menus)
-            for (int i = 0; i < mn.count; ++i) fprintf(f, "%s=%d\n", mn.items[i].key, *mn.items[i].value);
+            for (int i = 0; i < mn.count; ++i) if (*mn.items[i].key) fprintf(f, "%s=%d\n", mn.items[i].key, *mn.items[i].value);
         fclose(f);
     }
 }
@@ -320,7 +327,7 @@ void settings_load()
         for (const Menu &mn : g_menus)
             for (int i = 0; i < mn.count; ++i) {
                 const MenuItem &m = mn.items[i];
-                if (!strcmp(line, m.key) && v >= m.lo && v <= m.hi) *m.value = v;
+                if (*m.key && !strcmp(line, m.key) && v >= m.lo && v <= m.hi) *m.value = v;
             }
     }
     fclose(f);
@@ -347,7 +354,8 @@ bool render_menu()
     y += 30;
     for (int i = 0; i < mn.count; ++i, y += 22) {
         char line[64], buf[24];
-        snprintf(line, sizeof line, "%s %-21s < %s >", i == mn.sel ? ">" : " ", mn.items[i].label,
+        if (mn.items[i].kind == 5) snprintf(line, sizeof line, "%s %-21s   >", i == mn.sel ? ">" : " ", mn.items[i].label);
+        else snprintf(line, sizeof line, "%s %-21s < %s >", i == mn.sel ? ">" : " ", mn.items[i].label,
                  menu_value(mn.items[i], buf, sizeof buf));
         draw_text(g_menu_px, 16, y, line, MENU_W);
     }
@@ -357,7 +365,7 @@ bool render_menu()
         y += 20;
     }
     draw_text(g_menu_px, 16, y, "UP/DOWN: CHOOSE  LEFT/RIGHT: CHANGE", MENU_W);
-    draw_text(g_menu_px, 16, y + 20, "CIRCLE: CLOSE", MENU_W);
+    draw_text(g_menu_px, 16, y + 20, open == 2 ? "CIRCLE: BACK" : "CIRCLE: CLOSE", MENU_W);
     return true;
 }
 
@@ -966,6 +974,11 @@ extern "C" bool sm64ds_menu_pad(uint32_t buttons, uint32_t dpad_buttons)
         return true;
     }
     Menu &mn = g_menus[g_menu_open];
+    if ((pressed & SCE_CTRL_CIRCLE) && g_menu_open == 2) {    // the advanced settings: back to the settings
+        g_menu_open = 0;
+        ++g_menu_gen;
+        return true;
+    }
     if (pressed & SCE_CTRL_CIRCLE) {
         g_menu_open = -1;
         wait_release = true;
@@ -986,6 +999,11 @@ extern "C" bool sm64ds_menu_pad(uint32_t buttons, uint32_t dpad_buttons)
     if (pressed & SCE_CTRL_LEFT) step = -1;
     if (step) {
         const MenuItem &m = mn.items[mn.sel];
+        if (m.kind == 5) {
+            if (step > 0) g_menu_open = 2;
+            ++g_menu_gen;
+            return true;
+        }
         int v = *m.value + step;
         if (v > m.hi) v = m.lo;
         if (v < m.lo) v = m.hi;
