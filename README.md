@@ -69,12 +69,13 @@ paused while a menu is open.
 | Option | Choices |
 |---|---|
 | **Screen layout** | Side by side · Big top screen · Big touch screen · Top screen only · **Widescreen 16:9** (true widescreen: the 3D view is wider, not stretched, and the touch screen is a small inset) |
+| **Auto-change screens** | **On** / off. The title, the main menu, the file select, the minigame menu and the minigames show the touch screen large, with the top one beside it; the adventure changes to the layout above. For the layouts whose large screen is the top one. |
 | **3D resolution** | **Screen size** (drawn at exactly the size it's shown: the sharpest) · 1× (DS) to 4× |
 | **Frame rate** | Show or hide the frame counter. It also shows the game speed when that isn't 100%. |
 | **Right stick camera** | On / off |
 | **Advanced settings** | Opens the options below. Circle goes back. |
 
-The defaults: Widescreen 16:9, Screen size, frame rate hidden, right stick camera on; no cheat on, and in the advanced settings
+The defaults: Widescreen 16:9, auto-change screens on, Screen size, frame rate hidden, right stick camera on; no cheat on, and in the advanced settings
 the debug log off, 100 % and no captures. To go back to them, delete `ux0:data/sm64ds/settings.txt`.
 
 **Advanced settings**, which most players never need:

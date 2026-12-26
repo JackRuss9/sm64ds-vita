@@ -27,6 +27,7 @@
 
 #include <new>
 
+#include "fBase_c.h"            // the scene running (its actorID)
 #include "ntr/gx.h"
 #include "ntr/mmio.h"
 #include "ntr/ppu.h"
@@ -72,6 +73,7 @@ struct Copy {
     ntr::GxFrame frame3d;               // the 3D frame to draw: triangles, textures, registers
     ntr::Framebuffer g3d;               // drawn from it on the drawing thread
     bool has3d;
+    int layout;                         // the screen layout to draw it in (layout_now)
 };
 Copy g_copy;
 
@@ -109,6 +111,19 @@ constexpr Layout kLayouts[] = {
 };
 constexpr int NLAYOUTS = sizeof kLayouts / sizeof kLayouts[0];
 volatile int g_layout = 4;              // the 16:9 one
+// AUTO-CHANGE SCREENS: the main menu, the file select, the minigame menu and
+// the minigames are used on the touch screen, the adventure is played on the
+// top one. With a layout whose large screen is the top one, those scenes show
+// the touch screen large instead (BIG TOUCH SCREEN: nothing over it, so no
+// button is hidden). The scene changes while the picture is faded out.
+volatile int g_auto_screens = 1;
+volatile bool g_touch_scene;            // the scene running is one of those
+constexpr int kBigTouch = 2;
+int layout_now()
+{
+    const int l = g_layout;
+    return g_auto_screens && g_touch_scene && (l == 1 || l == 3 || l == 4) ? kBigTouch : l;
+}
 // The 3D picture's resolution on the GPU view: 1..4 times the DS's, 0 the
 // size it is shown at.
 volatile int g_scale = 0;
@@ -257,6 +272,7 @@ struct MenuItem {
 volatile int g_no_value;
 const MenuItem kSettingsItems[] = {
     {"SCREEN LAYOUT", "layout", &g_layout, 0, NLAYOUTS - 1, 1},
+    {"AUTO-CHANGE SCREENS", "auto_screens", &g_auto_screens, 0, 1, 0},
     {"3D RESOLUTION", "resolution", &g_scale, 0, 4, 2},
     {"FRAME RATE", "show_fps", &g_show_fps, 0, 1, 3},
     {"RIGHT STICK CAMERA", "right_stick_camera", &g_right_stick_camera, 0, 1, 0},
@@ -336,9 +352,9 @@ void settings_load()
     }
     fclose(f);
     printf("  settings: layout %d (%s), 3D %d, game speed %d%%, cheats: lives %d moon jump %d power %d breath %d"
-           " coins %d god mode %d\n", g_layout, kLayouts[g_layout].name, g_scale, kSpeeds[g_speed_idx],
+           " coins %d god mode %d; auto-change screens %d\n", g_layout, kLayouts[g_layout].name, g_scale, kSpeeds[g_speed_idx],
            sm64ds_cheat_infinite_lives, sm64ds_cheat_moon_jump, sm64ds_cheat_infinite_power,
-           sm64ds_cheat_infinite_breath, sm64ds_cheat_99_coins, sm64ds_cheat_god_mode);
+           sm64ds_cheat_infinite_breath, sm64ds_cheat_99_coins, sm64ds_cheat_god_mode, g_auto_screens);
 }
 
 // the open menu's picture: drawn again only when what it shows changes
@@ -544,13 +560,14 @@ int draw_thread(SceSize, void *)
         // widescreen: the layout's, while engine A (the 3D) is the top screen
         uint16_t powcnt_now;
         memcpy(&powcnt_now, regions[4] + 0x304, 2);
-        const bool wide = g_gl && kLayouts[g_layout].wide && (powcnt_now & 0x8000);
+        const Layout &l = kLayouts[g_copy.layout];
+        const bool wide = g_gl && l.wide && (powcnt_now & 0x8000);
         sm64ds_wide_view = wide;     /* the game's view culling follows (d_clipper.cpp) */
         // "screen size": the 3D drawn at exactly the size its screen has on
         // the display -- no more pixels than the Vita shows, none scaled up
         int nw = 0, nh = 0;
         if (g_scale == 0) {
-            const int *r = (powcnt_now & 0x8000) ? kLayouts[g_layout].top : kLayouts[g_layout].bottom;
+            const int *r = (powcnt_now & 0x8000) ? l.top : l.bottom;
             nw = r[2];
             nh = r[3];
         }
@@ -624,7 +641,6 @@ int draw_thread(SceSize, void *)
             memset(text, 0, sizeof text);       // transparent but for the line
             if (g_show_fps) fps_line(text, 0, 1, 960);
             toast_line(text, 0, 1, 960, g_show_fps);
-            const Layout &l = kLayouts[g_layout];
             GlScreens sc;
             sc.a = &a;
             sc.a_ctl = &a_ctl;
@@ -790,6 +806,10 @@ extern "C" bool sm64ds_display_init(void)
 /* A frame for the live view: the 3D picture rendered here, the 2D state
    copied, the rest drawn on the drawing thread -- unless it is still busy
    with the last one, then this frame is skipped. */
+/* The scene running (src/game/stages/d_scene.cpp) and whether there is one. */
+extern "C" fBase_c *data_0209f5c0;
+extern "C" uint8_t data_02092660;
+
 extern "C" void sm64ds_display_present(void)
 {
     if (!g_ready) return;
@@ -883,6 +903,19 @@ extern "C" void sm64ds_display_present(void)
         g_cap.ready = false;
     }
     g_copy.has3d = NTR_MMIO(uint32_t, 0x04000000) & 0x8;     // DISPCNT A: BG0 is 3D
+    // The scene running (none between two): 1 the title, main menu and file
+    // select, 5 the minigame menu, 0x169..0x186 the minigames, 0x168 the start.
+    if (data_02092660 && data_0209f5c0) {
+        const unsigned id = data_0209f5c0->actorID;
+        const bool touch = id == 1 || id == 5 || (id >= 0x168 && id <= 0x186);
+        static unsigned last_id = ~0u;
+        if (id != last_id) {
+            last_id = id;
+            g_touch_scene = touch;
+            printf("  [screens] scene 0x%x: %s\n", id, kLayouts[layout_now()].name);
+        }
+    }
+    g_copy.layout = layout_now();
     // the 3D frame is captured here (its triangles and the textures they
     // use) and rendered on the drawing thread with the rest
     if (g_copy.has3d) {
@@ -1056,7 +1089,7 @@ extern "C" bool sm64ds_display_to_touch(int vx, int vy, int *x, int *y)
         // the touch screen is the bottom one of the layout: the drawing thread
         // already put engine B there unless POWCNT1 bit 15 swapped them, and
         // the panel is the DS's lower screen either way
-        const int *t = kLayouts[g_layout].bottom;
+        const int *t = kLayouts[layout_now()].bottom;
         for (int i = 0; i < 4; ++i) r[i] = t[i];
     }
     vx -= r[0];
