@@ -238,7 +238,7 @@ extern "C" {
 /* From the input (port/vita/input_host.cpp): done at the next frame. */
 void sm64ds_savestate_request(int action) { g_request = action; }
 
-/* Camera watch (a bug report aid, logged to gate11.log): while playing, a
+/* Camera watch (a bug report aid, logged to sm64ds.log): while playing, a
    frame where the camera or a player moves more than 1500 units at once is
    logged with the camera's state and every player's, the first 300 times.
    For the "camera goes crazy after freeing Mario" report. */

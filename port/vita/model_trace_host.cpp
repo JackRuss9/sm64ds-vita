@@ -7,7 +7,7 @@
 // When a rear-panel capture is asked for, the next frame logs every
 // ModelComponents::Render (the model's file and bone count, its matrix, the
 // scale, bone 0 and bone 15), every explicit dExtSimpleModel_c::Render and
-// every MulMat4x3Mat4x3, with their callers, to gate11.log. The callers are
+// every MulMat4x3Mat4x3, with their callers, to sm64ds.log. The callers are
 // raw addresses: "mtrace base" gives one known function's to line them up
 // with gate11.syms.
 //

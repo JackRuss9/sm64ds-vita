@@ -39,7 +39,7 @@ Files the game uses, all in `ux0:data/sm64ds/`:
 | `sm64ds.nds` | Your ROM (you provide it) |
 | `settings.txt` | The Settings and Cheats menu choices |
 | `state.bin` | Your save state (D-pad UP + R) |
-| `gate11.log`, `results.txt` | The run's log, for bug reports |
+| `sm64ds.log`, `results.txt` | The run's log, for bug reports |
 | `boot_*.bmp`, `snapshot_*.bin` | Screen captures (see *Reporting graphics bugs*) |
 | `sm64ds.sav` | Your save game (the cartridge's save memory) |
 
@@ -74,11 +74,14 @@ paused while a menu is open.
 | **Right stick camera** | On / off |
 | **Advanced settings** | Opens the options below. Circle goes back. |
 
+The defaults: Widescreen 16:9, Screen size, frame rate hidden, right stick camera on; no cheat on, and in the advanced settings
+the debug log off, 100 % and no captures. To go back to them, delete `ux0:data/sm64ds/settings.txt`.
+
 **Advanced settings**, which most players never need:
 
 | Option | Choices |
 |---|---|
-| **Debug log** | Off (default) / on. On, `gate11.log` also gets the detailed traces used to hunt bugs (camera, sound, display registers, input). Turn it on when you report a bug. |
+| **Debug log** | Off (default) / on. On, `sm64ds.log` also gets the detailed traces used to hunt bugs (camera, sound, display registers, input). Turn it on when you report a bug. |
 | **Game speed** | 100 · 50 · 25 · 10 · 5 %. Slows the game down, useful to look at a glitch. |
 | **Rear tap captures** | A tap on the rear panel saves the screens plus a recording of the last 1–2 seconds of 3D. While this is on, the port also captures automatically if a model suddenly changes size (glitch watch). |
 
@@ -138,7 +141,7 @@ Turn on **Debug log** (Settings > Advanced settings) first: the log then has the
 
 After a crash, VitaShell can show the crash dump in `ux0:data/` (a
 `psp2core-*.psp2dmp` file). Please attach these files to the issue:
-- `ux0:data/sm64ds/gate11.log`;
+- `ux0:data/sm64ds/sm64ds.log`;
 - `results.txt`;
 - the `.psp2dmp` crash dump;
 - the `gate11.syms` symbol file from your build (see below).
@@ -148,7 +151,7 @@ After a crash, VitaShell can show the crash dump in `ux0:data/` (a
 Glitches that last a frame are hard to catch by eye:
 1. Turn on **Rear tap captures** (Settings > Advanced settings).
 2. Tap the rear panel just *after* you see the glitch. With **Debug log** on, each tap also writes the camera's last 2 seconds to the log. The port keeps the last 1–2 seconds of 3D, so a late tap still holds it.
-3. Send the `boot_*.bmp`, `snapshot_*.bin` and `gate11.log` files.
+3. Send the `boot_*.bmp`, `snapshot_*.bin` and `sm64ds.log` files.
 
 Lowering **Game speed** helps too.
 

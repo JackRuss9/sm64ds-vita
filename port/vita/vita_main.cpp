@@ -105,7 +105,13 @@ int main()
     mkdir("ux0:data", 0777);       // exists on every console; harmless if so
     mkdir(SM64DS_LOG_DIR, 0777);
 
-    FILE *log = fopen(SM64DS_LOG_DIR "/" SM64DS_GATE_NAME ".log", "w");
+    // The game's log is sm64ds.log; the early test programs' are named after them.
+    const char *log_path = SM64DS_LOG_DIR "/" SM64DS_GATE_NAME ".log";
+    if (!strcmp(SM64DS_GATE_NAME, "gate11")) {
+        remove(log_path);                       // its name up to v0.4.0
+        log_path = SM64DS_LOG_DIR "/sm64ds.log";
+    }
+    FILE *log = fopen(log_path, "w");
     if (!log) {
         append_result("NO-LOG", -1);
         return 0;

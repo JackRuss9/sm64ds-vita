@@ -108,11 +108,12 @@ constexpr Layout kLayouts[] = {
     {"WIDESCREEN 16:9", {0, 0, 960, 544}, {765, 398, 195, 146}, true},
 };
 constexpr int NLAYOUTS = sizeof kLayouts / sizeof kLayouts[0];
-volatile int g_layout;
-// The 3D picture's resolution on the GPU view, 1..4 times the DS's.
-volatile int g_scale = 2;
-volatile int g_show_fps = 1;            // the frame-rate line
-volatile int g_rear_capture = 1;        // a rear-panel tap takes a capture
+volatile int g_layout = 4;              // the 16:9 one
+// The 3D picture's resolution on the GPU view: 1..4 times the DS's, 0 the
+// size it is shown at.
+volatile int g_scale = 0;
+volatile int g_show_fps = 0;            // the frame-rate line
+volatile int g_rear_capture = 0;        // a rear-panel tap takes a capture
 // The game's speed, to watch what goes by too fast (a glitch for a frame or
 // two): 100, 50, 25, 10 or 5 percent of the DS's 60 frames a second.
 volatile int g_speed_idx;
@@ -317,7 +318,10 @@ void settings_save()
 void settings_load()
 {
     FILE *f = fopen(kSettingsFile, "r");
-    if (!f) return;
+    if (!f) {               // the first start: written with everything at its default
+        settings_save();
+        return;
+    }
     char line[64];
     while (fgets(line, sizeof line, f)) {
         char *eq = strchr(line, '=');
