@@ -15,7 +15,7 @@ Coming from v0.4.0: install it over the old one. Your save and settings are kept
 - **Auto-change screens** (on by default): the touch screen is the large one in the title, the main menu, the file select and the minigames, and the top screen is in the adventure.
 - The defaults are now Widescreen 16:9 at the screen's own resolution.
 - The settings most players never need are in ADVANCED SETTINGS.
-- The log is `ux0:data/sm64ds/sm64ds.log` (it was `gate11.log`).
+- The log is `ux0:data/sm64ds/sm64ds.log` (it was `gate11.log`), and `results.txt` is no longer written.
 
 ## Buttons
 

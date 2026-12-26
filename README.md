@@ -39,7 +39,7 @@ Files the game uses, all in `ux0:data/sm64ds/`:
 | `sm64ds.nds` | Your ROM (you provide it) |
 | `settings.txt` | The Settings and Cheats menu choices |
 | `state.bin` | Your save state (D-pad UP + R) |
-| `sm64ds.log`, `results.txt` | The run's log, for bug reports |
+| `sm64ds.log` | The run's log, for bug reports |
 | `boot_*.bmp`, `snapshot_*.bin` | Screen captures (see *Reporting graphics bugs*) |
 | `sm64ds.sav` | Your save game (the cartridge's save memory) |
 
@@ -143,7 +143,6 @@ Turn on **Debug log** (Settings > Advanced settings) first: the log then has the
 After a crash, VitaShell can show the crash dump in `ux0:data/` (a
 `psp2core-*.psp2dmp` file). Please attach these files to the issue:
 - `ux0:data/sm64ds/sm64ds.log`;
-- `results.txt`;
 - the `.psp2dmp` crash dump;
 - the `gate11.syms` symbol file from your build (see below).
 

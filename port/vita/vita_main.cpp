@@ -8,7 +8,8 @@
 // Output:
 //   ux0:data/sm64ds/<gate>.log   -- everything the gate printed, unbuffered,
 //                                   so a crash still leaves the lines before it
-//   ux0:data/sm64ds/results.txt  -- one PASS/FAIL line per run, appended
+//   ux0:data/sm64ds/results.txt  -- one PASS/FAIL line per run, appended (the
+//                                   test gates only, not the game)
 //
 // The log is opened ONCE here. The test's printf/fprintf reach it through
 // vita_log.h, force-included into the test file: on the console neither
@@ -94,6 +95,7 @@ extern "C" bool sm64ds_vita_preinit(void);   // port/hal/romdata_rom.cpp
 
 static void append_result(const char *line_status, int rc)
 {
+    if (!strcmp(SM64DS_GATE_NAME, "gate11")) return;    // the game: only its log
     if (FILE *r = fopen(SM64DS_LOG_DIR "/results.txt", "a")) {
         fprintf(r, "%s: %s (exit %d)\n", SM64DS_GATE_NAME, line_status, rc);
         fclose(r);
@@ -109,6 +111,7 @@ int main()
     const char *log_path = SM64DS_LOG_DIR "/" SM64DS_GATE_NAME ".log";
     if (!strcmp(SM64DS_GATE_NAME, "gate11")) {
         remove(log_path);                       // its name up to v0.4.0
+        remove(SM64DS_LOG_DIR "/results.txt");   // written up to v0.4.0
         log_path = SM64DS_LOG_DIR "/sm64ds.log";
     }
     FILE *log = fopen(log_path, "w");
